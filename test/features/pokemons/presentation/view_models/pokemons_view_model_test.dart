@@ -10,7 +10,6 @@ import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons
 
 import 'package:poke_app/src/common/services/connection_service.dart';
 import 'package:poke_app/src/common/services/http_service.dart';
-import 'package:poke_app/src/features/pokemons/data/data_sources/pokemons_data_source.dart';
 import 'package:poke_app/src/features/pokemons/domain/repositories/pokemons_repository.dart';
 import 'package:poke_app/src/features/pokemons/domain/use_cases/filter_by_type_use_case.dart';
 import 'package:poke_app/src/features/pokemons/domain/use_cases/get_all_pokemons_use_case.dart';

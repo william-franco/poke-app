@@ -2,9 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:poke_app/src/features/pokemons/data/data.dart';
 import 'package:poke_app/src/features/pokemons/domain/domain.dart';
-import 'package:poke_app/src/features/pokemons/domain/repositories/pokemons_repository.dart';
-import 'package:poke_app/src/features/pokemons/domain/use_cases/filter_by_type_use_case.dart';
-import 'package:poke_app/src/features/pokemons/domain/use_cases/search_pokemons_use_case.dart';
 
 class MockPokemonsRepository extends Mock implements PokemonsRepository {}
 
