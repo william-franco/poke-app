@@ -1,10 +1,34 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:poke_app/src/common/patterns/result_pattern.dart';
 import 'package:poke_app/src/features/pokemons/data/data.dart';
 
-import '../../pokemons_mocks.mocks.dart';
+import 'package:poke_app/src/common/services/analytics_service.dart';
+import 'package:poke_app/src/common/services/connection_service.dart';
+import 'package:poke_app/src/common/services/http_service.dart';
+import 'package:poke_app/src/features/pokemons/data/data_sources/pokemons_data_source.dart';
+import 'package:poke_app/src/features/pokemons/domain/repositories/pokemons_repository.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/filter_by_type_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/get_all_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/get_related_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/search_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/sort_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons_view_model.dart';
+
+class MockAnalyticsService extends Mock implements AnalyticsService {}
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockPokemonsDataSource extends Mock implements PokemonsDataSource {}
+class MockPokemonsRepository extends Mock implements PokemonsRepository {}
+class MockFilterByTypeUseCase extends Mock implements FilterByTypeUseCase {}
+class MockGetAllPokemonsUseCase extends Mock implements GetAllPokemonsUseCase {}
+class MockGetRelatedPokemonsUseCase extends Mock implements GetRelatedPokemonsUseCase {}
+class MockSearchPokemonsUseCase extends Mock implements SearchPokemonsUseCase {}
+class MockSortPokemonsUseCase extends Mock implements SortPokemonsUseCase {}
+class MockPokemonsViewModel extends Mock implements PokemonsViewModel {}
+
+
 
 void main() {
   late PokemonRemoteDataSourceImpl dataSource;
@@ -74,10 +98,10 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async => (statusCode: 200, data: mockPokemonJson, error: null),
         );
 
@@ -99,9 +123,9 @@ void main() {
           onError: (_) => fail('Should not return error'),
         );
 
-        verify(mockConnectionService.checkConnection()).called(1);
-        verify(mockConnectionService.isConnected).called(1);
-        verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+        verify(() => mockConnectionService.checkConnection()).called(1);
+        verify(() => mockConnectionService.isConnected).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
       },
     );
 
@@ -112,10 +136,10 @@ void main() {
         final jsonString = jsonEncode(mockPokemonJson);
 
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async => (statusCode: 200, data: jsonString, error: null),
         );
 
@@ -135,9 +159,9 @@ void main() {
           onError: (_) => fail('Should not return error'),
         );
 
-        verify(mockConnectionService.checkConnection()).called(1);
-        verify(mockConnectionService.isConnected).called(1);
-        verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+        verify(() => mockConnectionService.checkConnection()).called(1);
+        verify(() => mockConnectionService.isConnected).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
       },
     );
 
@@ -148,10 +172,10 @@ void main() {
         final emptyPokemonJson = {'pokemon': null};
 
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async => (statusCode: 200, data: emptyPokemonJson, error: null),
         );
 
@@ -176,9 +200,9 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(false);
+        when(() => mockConnectionService.isConnected).thenReturn(false);
 
         // Act
         final result = await dataSource.getAllPokemon();
@@ -193,19 +217,19 @@ void main() {
           },
         );
 
-        verify(mockConnectionService.checkConnection()).called(1);
-        verify(mockConnectionService.isConnected).called(1);
-        verifyNever(mockHttpService.getData(path: anyNamed('path')));
+        verify(() => mockConnectionService.checkConnection()).called(1);
+        verify(() => mockConnectionService.isConnected).called(1);
+        verifyNever(() => mockHttpService.getData(path: any(named: 'path')));
       },
     );
 
     test('deve retornar ErrorResult quando statusCode não for 200', () async {
       // Arrange
       when(
-        mockConnectionService.checkConnection(),
+        () => mockConnectionService.checkConnection(),
       ).thenAnswer((_) async => Future.value());
-      when(mockConnectionService.isConnected).thenReturn(true);
-      when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
         (_) async => (statusCode: 404, data: null, error: 'Not Found'),
       );
 
@@ -223,19 +247,19 @@ void main() {
         },
       );
 
-      verify(mockConnectionService.checkConnection()).called(1);
-      verify(mockConnectionService.isConnected).called(1);
-      verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+      verify(() => mockConnectionService.checkConnection()).called(1);
+      verify(() => mockConnectionService.isConnected).called(1);
+      verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
     });
 
     test('deve retornar ErrorResult quando data for null', () async {
       // Arrange
       when(
-        mockConnectionService.checkConnection(),
+        () => mockConnectionService.checkConnection(),
       ).thenAnswer((_) async => Future.value());
-      when(mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockConnectionService.isConnected).thenReturn(true);
       when(
-        mockHttpService.getData(path: anyNamed('path')),
+        () => mockHttpService.getData(path: any(named: 'path')),
       ).thenAnswer((_) async => (statusCode: 200, data: null, error: null));
 
       // Act
@@ -252,9 +276,9 @@ void main() {
         },
       );
 
-      verify(mockConnectionService.checkConnection()).called(1);
-      verify(mockConnectionService.isConnected).called(1);
-      verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+      verify(() => mockConnectionService.checkConnection()).called(1);
+      verify(() => mockConnectionService.isConnected).called(1);
+      verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
     });
 
     test(
@@ -262,10 +286,10 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async =>
               (statusCode: 500, data: null, error: 'Internal Server Error'),
         );
@@ -284,9 +308,9 @@ void main() {
           },
         );
 
-        verify(mockConnectionService.checkConnection()).called(1);
-        verify(mockConnectionService.isConnected).called(1);
-        verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+        verify(() => mockConnectionService.checkConnection()).called(1);
+        verify(() => mockConnectionService.isConnected).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
       },
     );
 
@@ -295,7 +319,7 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenThrow(Exception('Connection check failed'));
 
         // Act
@@ -315,8 +339,8 @@ void main() {
           },
         );
 
-        verify(mockConnectionService.checkConnection()).called(1);
-        verifyNever(mockHttpService.getData(path: anyNamed('path')));
+        verify(() => mockConnectionService.checkConnection()).called(1);
+        verifyNever(() => mockHttpService.getData(path: any(named: 'path')));
       },
     );
 
@@ -325,11 +349,11 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockConnectionService.isConnected).thenReturn(true);
         when(
-          mockHttpService.getData(path: anyNamed('path')),
+          () => mockHttpService.getData(path: any(named: 'path')),
         ).thenThrow(Exception('Network error'));
 
         // Act
@@ -349,19 +373,19 @@ void main() {
           },
         );
 
-        verify(mockConnectionService.checkConnection()).called(1);
-        verify(mockConnectionService.isConnected).called(1);
-        verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+        verify(() => mockConnectionService.checkConnection()).called(1);
+        verify(() => mockConnectionService.isConnected).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
       },
     );
 
     test('deve retornar ErrorResult quando JSON for inválido', () async {
       // Arrange
       when(
-        mockConnectionService.checkConnection(),
+        () => mockConnectionService.checkConnection(),
       ).thenAnswer((_) async => Future.value());
-      when(mockConnectionService.isConnected).thenReturn(true);
-      when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
         (_) async =>
             (statusCode: 200, data: 'invalid json string', error: null),
       );
@@ -382,9 +406,9 @@ void main() {
         },
       );
 
-      verify(mockConnectionService.checkConnection()).called(1);
-      verify(mockConnectionService.isConnected).called(1);
-      verify(mockHttpService.getData(path: anyNamed('path'))).called(1);
+      verify(() => mockConnectionService.checkConnection()).called(1);
+      verify(() => mockConnectionService.isConnected).called(1);
+      verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
     });
 
     test(
@@ -398,10 +422,10 @@ void main() {
         };
 
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async => (statusCode: 200, data: minimalPokemonJson, error: null),
         );
 
@@ -430,10 +454,10 @@ void main() {
     test('deve retornar ErrorResult quando statusCode for null', () async {
       // Arrange
       when(
-        mockConnectionService.checkConnection(),
+        () => mockConnectionService.checkConnection(),
       ).thenAnswer((_) async => Future.value());
-      when(mockConnectionService.isConnected).thenReturn(true);
-      when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
         (_) async =>
             (statusCode: null, data: mockPokemonJson, error: 'Unknown error'),
       );
@@ -457,10 +481,10 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async => (statusCode: 401, data: null, error: 'Unauthorized'),
         );
 
@@ -485,10 +509,10 @@ void main() {
       () async {
         // Arrange
         when(
-          mockConnectionService.checkConnection(),
+          () => mockConnectionService.checkConnection(),
         ).thenAnswer((_) async => Future.value());
-        when(mockConnectionService.isConnected).thenReturn(true);
-        when(mockHttpService.getData(path: anyNamed('path'))).thenAnswer(
+        when(() => mockConnectionService.isConnected).thenReturn(true);
+        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
           (_) async => (statusCode: 403, data: null, error: 'Forbidden'),
         );
 

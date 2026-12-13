@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:poke_app/src/common/enums/pokemons_enums.dart';
 import 'package:poke_app/src/common/patterns/state_pattern.dart';
 import 'package:poke_app/src/common/patterns/result_pattern.dart';
@@ -8,7 +8,29 @@ import 'package:poke_app/src/features/pokemons/data/data.dart';
 import 'package:poke_app/src/features/pokemons/domain/entities/pokemon_entity.dart';
 import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons_view_model.dart';
 
-import '../../pokemons_mocks.mocks.dart';
+import 'package:poke_app/src/common/services/connection_service.dart';
+import 'package:poke_app/src/common/services/http_service.dart';
+import 'package:poke_app/src/features/pokemons/data/data_sources/pokemons_data_source.dart';
+import 'package:poke_app/src/features/pokemons/domain/repositories/pokemons_repository.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/filter_by_type_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/get_all_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/get_related_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/search_pokemons_use_case.dart';
+import 'package:poke_app/src/features/pokemons/domain/use_cases/sort_pokemons_use_case.dart';
+
+class MockAnalyticsService extends Mock implements AnalyticsService {}
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockPokemonsDataSource extends Mock implements PokemonsDataSource {}
+class MockPokemonsRepository extends Mock implements PokemonsRepository {}
+class MockFilterByTypeUseCase extends Mock implements FilterByTypeUseCase {}
+class MockGetAllPokemonsUseCase extends Mock implements GetAllPokemonsUseCase {}
+class MockGetRelatedPokemonsUseCase extends Mock implements GetRelatedPokemonsUseCase {}
+class MockSearchPokemonsUseCase extends Mock implements SearchPokemonsUseCase {}
+class MockSortPokemonsUseCase extends Mock implements SortPokemonsUseCase {}
+class MockPokemonsViewModel extends Mock implements PokemonsViewModel {}
+
+
 
 /// Extrai a lista de pokémon do estado de sucesso; retorna vazio caso contrário.
 List<PokemonEntity> _displayedPokemon(PokemonsViewModelImpl vm) =>
@@ -18,19 +40,18 @@ List<PokemonEntity> _displayedPokemon(PokemonsViewModelImpl vm) =>
     };
 
 void main() {
-  provideDummy<ResultPattern<List<PokemonEntity>, PokemonException>>(
-    SuccessResult(value: []),
-  );
-
-  provideDummy<AnalyticsResult>((
-    success: true,
-    message: 'Test success',
-    error: null,
-  ));
-
-  provideDummy<int>(0);
-  provideDummy<String>('');
-  provideDummy<PokemonEntity>(PokemonModel(id: 0));
+  setUpAll(() {
+    registerFallbackValue(SuccessResult<List<PokemonEntity>, PokemonException>(value: []));
+    registerFallbackValue((
+      success: true,
+      message: 'Test success',
+      error: null,
+    ));
+    registerFallbackValue(0);
+    registerFallbackValue('');
+    registerFallbackValue(PokemonModel(id: 0));
+    registerFallbackValue(SortType.byNumber);
+  });
 
   late MockAnalyticsService mockAnalyticsService;
   late PokemonsViewModelImpl viewModel;
@@ -113,59 +134,59 @@ void main() {
     reset(mockGetRelatedPokemonsUseCase);
 
     when(
-      mockAnalyticsService.logScreenView(
-        screenName: anyNamed('screenName'),
-        screenClass: anyNamed('screenClass'),
+      () => mockAnalyticsService.logScreenView(
+        screenName: any(named: 'screenName'),
+        screenClass: any(named: 'screenClass'),
       ),
     ).thenAnswer(
       (_) async => (success: true, message: 'Screen view logged', error: null),
     );
 
-    when(mockAnalyticsService.logPokemonListLoaded(any)).thenAnswer(
+    when(() => mockAnalyticsService.logPokemonListLoaded(any())).thenAnswer(
       (_) async => (success: true, message: 'List loaded logged', error: null),
     );
 
-    when(mockAnalyticsService.logPokemonLoadError(any)).thenAnswer(
+    when(() => mockAnalyticsService.logPokemonLoadError(any())).thenAnswer(
       (_) async => (success: true, message: 'Error logged', error: null),
     );
 
     when(
-      mockAnalyticsService.logSearch(
-        searchTerm: anyNamed('searchTerm'),
-        resultsCount: anyNamed('resultsCount'),
+      () => mockAnalyticsService.logSearch(
+        searchTerm: any(named: 'searchTerm'),
+        resultsCount: any(named: 'resultsCount'),
       ),
     ).thenAnswer(
       (_) async => (success: true, message: 'Search logged', error: null),
     );
 
     when(
-      mockAnalyticsService.logFilter(
-        filterType: anyNamed('filterType'),
-        filterValue: anyNamed('filterValue'),
+      () => mockAnalyticsService.logFilter(
+        filterType: any(named: 'filterType'),
+        filterValue: any(named: 'filterValue'),
       ),
     ).thenAnswer(
       (_) async => (success: true, message: 'Filter logged', error: null),
     );
 
     when(
-      mockAnalyticsService.logSort(sortType: anyNamed('sortType')),
+      () => mockAnalyticsService.logSort(sortType: any(named: 'sortType')),
     ).thenAnswer(
       (_) async => (success: true, message: 'Sort logged', error: null),
     );
 
-    when(mockAnalyticsService.logFilterCleared()).thenAnswer(
+    when(() => mockAnalyticsService.logFilterCleared()).thenAnswer(
       (_) async =>
           (success: true, message: 'Filters cleared logged', error: null),
     );
 
-    when(mockAnalyticsService.logPokemonViewFromEntity(any)).thenAnswer(
+    when(() => mockAnalyticsService.logPokemonViewFromEntity(any())).thenAnswer(
       (_) async => (success: true, message: 'Pokemon view logged', error: null),
     );
 
     when(
-      mockAnalyticsService.logEvolutionViewed(
-        fromPokemon: anyNamed('fromPokemon'),
-        toPokemon: anyNamed('toPokemon'),
+      () => mockAnalyticsService.logEvolutionViewed(
+        fromPokemon: any(named: 'fromPokemon'),
+        toPokemon: any(named: 'toPokemon'),
       ),
     ).thenAnswer(
       (_) async => (success: true, message: 'Evolution logged', error: null),
@@ -200,16 +221,16 @@ void main() {
       'deve emitir LoadingState e depois SuccessState quando carregar pokemons com sucesso E logar analytics',
       () async {
         when(
-          mockGetAllPokemonsUseCase.call(),
+          () => mockGetAllPokemonsUseCase.call(),
         ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
         when(
-          mockFilterByTypeUseCase.call(any, any),
+          () => mockFilterByTypeUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
         when(
-          mockSearchPokemonsUseCase.call(any, any),
+          () => mockSearchPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
         when(
-          mockSortPokemonsUseCase.call(any, any),
+          () => mockSortPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
 
         final states = <PokemonState>[];
@@ -227,18 +248,18 @@ void main() {
         expect(successState.data, mockPokemonList);
         expect(_displayedPokemon(viewModel), mockPokemonList);
 
-        verify(mockGetAllPokemonsUseCase.call()).called(1);
-        verify(mockFilterByTypeUseCase.call(mockPokemonList, null)).called(1);
-        verify(mockSearchPokemonsUseCase.call(mockPokemonList, '')).called(1);
+        verify(() => mockGetAllPokemonsUseCase.call()).called(1);
+        verify(() => mockFilterByTypeUseCase.call(mockPokemonList, null)).called(1);
+        verify(() => mockSearchPokemonsUseCase.call(mockPokemonList, '')).called(1);
         verify(
-          mockSortPokemonsUseCase.call(mockPokemonList, SortType.byNumber),
+          () => mockSortPokemonsUseCase.call(mockPokemonList, SortType.byNumber),
         ).called(1);
 
         verify(
-          mockAnalyticsService.logScreenView(screenName: 'Pokedex Home'),
+          () => mockAnalyticsService.logScreenView(screenName: 'Pokedex Home'),
         ).called(1);
 
-        verify(mockAnalyticsService.logPokemonListLoaded(3)).called(1);
+        verify(() => mockAnalyticsService.logPokemonListLoaded(3)).called(1);
       },
     );
 
@@ -247,7 +268,7 @@ void main() {
       () async {
         final exception = PokemonException('Erro ao carregar pokemons');
         when(
-          mockGetAllPokemonsUseCase.call(),
+          () => mockGetAllPokemonsUseCase.call(),
         ).thenAnswer((_) async => ErrorResult(error: exception));
 
         final states = <PokemonState>[];
@@ -265,17 +286,17 @@ void main() {
         expect(errorState.error.message, contains('Erro ao carregar pokemons'));
         expect(_displayedPokemon(viewModel), isEmpty);
 
-        verify(mockGetAllPokemonsUseCase.call()).called(1);
-        verifyNever(mockFilterByTypeUseCase.call(any, any));
-        verifyNever(mockSearchPokemonsUseCase.call(any, any));
-        verifyNever(mockSortPokemonsUseCase.call(any, any));
+        verify(() => mockGetAllPokemonsUseCase.call()).called(1);
+        verifyNever(() => mockFilterByTypeUseCase.call(any(), any()));
+        verifyNever(() => mockSearchPokemonsUseCase.call(any(), any()));
+        verifyNever(() => mockSortPokemonsUseCase.call(any(), any()));
 
         verify(
-          mockAnalyticsService.logScreenView(screenName: 'Pokedex Home'),
+          () => mockAnalyticsService.logScreenView(screenName: 'Pokedex Home'),
         ).called(1);
 
         verify(
-          mockAnalyticsService.logPokemonLoadError(
+          () => mockAnalyticsService.logPokemonLoadError(
             'Erro ao carregar pokemons',
           ),
         ).called(1);
@@ -284,13 +305,13 @@ void main() {
 
     test('deve notificar listeners quando o estado mudar', () async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
 
       int notifyCount = 0;
       viewModel.addListener(() {
@@ -306,21 +327,21 @@ void main() {
   group('PokemonsViewModelImpl - searchPokemon com Analytics', () {
     setUp(() async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
       await viewModel.loadPokemon();
     });
 
     test('deve filtrar pokemons pela query de busca E logar analytics', () {
       final filteredList = [mockPokemon1];
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
-      when(mockSearchPokemonsUseCase.call(any, any)).thenReturn(filteredList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(filteredList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
+      when(() => mockSearchPokemonsUseCase.call(any(), any())).thenReturn(filteredList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(filteredList);
 
       clearInteractions(mockAnalyticsService);
 
@@ -330,11 +351,11 @@ void main() {
       expect(viewModel.state, isA<SuccessState>());
 
       verify(
-        mockSearchPokemonsUseCase.call(mockPokemonList, 'Bulba'),
+        () => mockSearchPokemonsUseCase.call(mockPokemonList, 'Bulba'),
       ).called(greaterThanOrEqualTo(1));
 
       verify(
-        mockAnalyticsService.logSearch(searchTerm: 'Bulba', resultsCount: 1),
+        () => mockAnalyticsService.logSearch(searchTerm: 'Bulba', resultsCount: 1),
       ).called(1);
     });
 
@@ -342,13 +363,13 @@ void main() {
       'deve retornar todos os pokemons quando a query estiver vazia E NÃO logar analytics',
       () {
         when(
-          mockFilterByTypeUseCase.call(any, any),
+          () => mockFilterByTypeUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
         when(
-          mockSearchPokemonsUseCase.call(any, any),
+          () => mockSearchPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
         when(
-          mockSortPokemonsUseCase.call(any, any),
+          () => mockSortPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
 
         clearInteractions(mockAnalyticsService);
@@ -357,22 +378,22 @@ void main() {
 
         expect(_displayedPokemon(viewModel), mockPokemonList);
         verify(
-          mockSearchPokemonsUseCase.call(mockPokemonList, ''),
+          () => mockSearchPokemonsUseCase.call(mockPokemonList, ''),
         ).called(greaterThanOrEqualTo(1));
 
         verifyNever(
-          mockAnalyticsService.logSearch(
+          () => mockAnalyticsService.logSearch(
             searchTerm: '',
-            resultsCount: anyNamed('resultsCount'),
+            resultsCount: any(named: 'resultsCount'),
           ),
         );
       },
     );
 
     test('deve notificar listeners após busca', () {
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
-      when(mockSearchPokemonsUseCase.call(any, any)).thenReturn([mockPokemon1]);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn([mockPokemon1]);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
+      when(() => mockSearchPokemonsUseCase.call(any(), any())).thenReturn([mockPokemon1]);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn([mockPokemon1]);
 
       int notifyCount = 0;
       viewModel.addListener(() {
@@ -388,23 +409,23 @@ void main() {
   group('PokemonsViewModelImpl - sortPokemon com Analytics', () {
     setUp(() async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
       await viewModel.loadPokemon();
     });
 
     test('deve ordenar pokemons por nome E logar analytics', () {
       final sortedList = [mockPokemon1, mockPokemon2, mockPokemon3];
       when(
-        mockSortPokemonsUseCase.call(any, SortType.alphabetical),
+        () => mockSortPokemonsUseCase.call(any(), SortType.alphabetical),
       ).thenReturn(sortedList);
-      when(mockSearchPokemonsUseCase.call(any, any)).thenReturn(sortedList);
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(sortedList);
+      when(() => mockSearchPokemonsUseCase.call(any(), any())).thenReturn(sortedList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(sortedList);
 
       clearInteractions(mockAnalyticsService);
 
@@ -413,16 +434,16 @@ void main() {
       expect(viewModel.currentSort, SortType.alphabetical);
       expect(_displayedPokemon(viewModel), sortedList);
 
-      verify(mockAnalyticsService.logSort(sortType: 'alphabetical')).called(1);
+      verify(() => mockAnalyticsService.logSort(sortType: 'alphabetical')).called(1);
     });
 
     test('deve ordenar pokemons por número E logar analytics', () {
       final sortedList = [mockPokemon1, mockPokemon2, mockPokemon3];
       when(
-        mockSortPokemonsUseCase.call(any, SortType.byNumber),
+        () => mockSortPokemonsUseCase.call(any(), SortType.byNumber),
       ).thenReturn(sortedList);
-      when(mockSearchPokemonsUseCase.call(any, any)).thenReturn(sortedList);
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(sortedList);
+      when(() => mockSearchPokemonsUseCase.call(any(), any())).thenReturn(sortedList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(sortedList);
 
       clearInteractions(mockAnalyticsService);
 
@@ -431,15 +452,15 @@ void main() {
       expect(viewModel.currentSort, SortType.byNumber);
       expect(_displayedPokemon(viewModel), sortedList);
 
-      verify(mockAnalyticsService.logSort(sortType: 'by_number')).called(1);
+      verify(() => mockAnalyticsService.logSort(sortType: 'by_number')).called(1);
     });
 
     test('deve notificar listeners após ordenação', () {
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
 
       int notifyCount = 0;
       viewModel.addListener(() {
@@ -455,21 +476,21 @@ void main() {
   group('PokemonsViewModelImpl - filterByType com Analytics', () {
     setUp(() async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
       await viewModel.loadPokemon();
     });
 
     test('deve filtrar pokemons por tipo E logar analytics', () {
       final filteredList = [mockPokemon2];
-      when(mockFilterByTypeUseCase.call(any, 'Fire')).thenReturn(filteredList);
-      when(mockSearchPokemonsUseCase.call(any, any)).thenReturn(filteredList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(filteredList);
+      when(() => mockFilterByTypeUseCase.call(any(), 'Fire')).thenReturn(filteredList);
+      when(() => mockSearchPokemonsUseCase.call(any(), any())).thenReturn(filteredList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(filteredList);
 
       clearInteractions(mockAnalyticsService);
 
@@ -479,7 +500,7 @@ void main() {
       expect(_displayedPokemon(viewModel), filteredList);
 
       verify(
-        mockAnalyticsService.logFilter(filterType: 'type', filterValue: 'Fire'),
+        () => mockAnalyticsService.logFilter(filterType: 'type', filterValue: 'Fire'),
       ).called(1);
     });
 
@@ -487,13 +508,13 @@ void main() {
       'deve mostrar todos os pokemons quando tipo for null E NÃO logar analytics',
       () {
         when(
-          mockFilterByTypeUseCase.call(any, null),
+          () => mockFilterByTypeUseCase.call(any(), null),
         ).thenReturn(mockPokemonList);
         when(
-          mockSearchPokemonsUseCase.call(any, any),
+          () => mockSearchPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
         when(
-          mockSortPokemonsUseCase.call(any, any),
+          () => mockSortPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
 
         clearInteractions(mockAnalyticsService);
@@ -504,18 +525,18 @@ void main() {
         expect(_displayedPokemon(viewModel), mockPokemonList);
 
         verifyNever(
-          mockAnalyticsService.logFilter(
-            filterType: anyNamed('filterType'),
-            filterValue: anyNamed('filterValue'),
+          () => mockAnalyticsService.logFilter(
+            filterType: any(named: 'filterType'),
+            filterValue: any(named: 'filterValue'),
           ),
         );
       },
     );
 
     test('deve notificar listeners após filtrar por tipo', () {
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn([mockPokemon2]);
-      when(mockSearchPokemonsUseCase.call(any, any)).thenReturn([mockPokemon2]);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn([mockPokemon2]);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn([mockPokemon2]);
+      when(() => mockSearchPokemonsUseCase.call(any(), any())).thenReturn([mockPokemon2]);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn([mockPokemon2]);
 
       int notifyCount = 0;
       viewModel.addListener(() {
@@ -531,21 +552,21 @@ void main() {
   group('PokemonsViewModelImpl - clearFilters com Analytics', () {
     setUp(() async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
       await viewModel.loadPokemon();
 
       final filteredList = [mockPokemon1];
-      when(mockFilterByTypeUseCase.call(any, 'Grass')).thenReturn(filteredList);
+      when(() => mockFilterByTypeUseCase.call(any(), 'Grass')).thenReturn(filteredList);
       when(
-        mockSearchPokemonsUseCase.call(any, 'Bulba'),
+        () => mockSearchPokemonsUseCase.call(any(), 'Bulba'),
       ).thenReturn(filteredList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(filteredList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(filteredList);
       viewModel.searchPokemon('Bulba');
       viewModel.filterByType('Grass');
     });
@@ -554,13 +575,13 @@ void main() {
       'deve limpar todos os filtros, restaurar lista completa E logar analytics',
       () {
         when(
-          mockFilterByTypeUseCase.call(any, null),
+          () => mockFilterByTypeUseCase.call(any(), null),
         ).thenReturn(mockPokemonList);
         when(
-          mockSearchPokemonsUseCase.call(any, ''),
+          () => mockSearchPokemonsUseCase.call(any(), ''),
         ).thenReturn(mockPokemonList);
         when(
-          mockSortPokemonsUseCase.call(any, any),
+          () => mockSortPokemonsUseCase.call(any(), any()),
         ).thenReturn(mockPokemonList);
 
         clearInteractions(mockAnalyticsService);
@@ -570,14 +591,14 @@ void main() {
         expect(viewModel.selectedTypeFilter, isNull);
         expect(_displayedPokemon(viewModel), mockPokemonList);
 
-        verify(mockAnalyticsService.logFilterCleared()).called(1);
+        verify(() => mockAnalyticsService.logFilterCleared()).called(1);
       },
     );
 
     test('deve notificar listeners após limpar filtros', () {
-      when(mockFilterByTypeUseCase.call(any, null)).thenReturn(mockPokemonList);
-      when(mockSearchPokemonsUseCase.call(any, '')).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), null)).thenReturn(mockPokemonList);
+      when(() => mockSearchPokemonsUseCase.call(any(), '')).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
 
       int notifyCount = 0;
       viewModel.addListener(() {
@@ -597,10 +618,10 @@ void main() {
       await viewModel.logPokemonDetailView(mockPokemon1);
 
       verify(
-        mockAnalyticsService.logPokemonViewFromEntity(mockPokemon1),
+        () => mockAnalyticsService.logPokemonViewFromEntity(mockPokemon1),
       ).called(1);
       verify(
-        mockAnalyticsService.logScreenView(
+        () => mockAnalyticsService.logScreenView(
           screenName: 'Pokemon Detail',
           screenClass: 'PokemonDetailView',
         ),
@@ -615,7 +636,7 @@ void main() {
       await viewModel.logEvolutionView(mockPokemon1, mockPokemon2);
 
       verify(
-        mockAnalyticsService.logEvolutionViewed(
+        () => mockAnalyticsService.logEvolutionViewed(
           fromPokemon: 'Bulbasaur',
           toPokemon: 'Charmander',
         ),
@@ -630,7 +651,7 @@ void main() {
       await viewModel.logEvolutionView(pokemonWithoutName, mockPokemon1);
 
       verify(
-        mockAnalyticsService.logEvolutionViewed(
+        () => mockAnalyticsService.logEvolutionViewed(
           fromPokemon: 'Unknown',
           toPokemon: 'Bulbasaur',
         ),
@@ -641,27 +662,27 @@ void main() {
   group('PokemonsViewModelImpl - getRelatedPokemon', () {
     setUp(() async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
       await viewModel.loadPokemon();
     });
 
     test('deve retornar pokemons relacionados', () {
       final relatedPokemons = [mockPokemon2, mockPokemon3];
       when(
-        mockGetRelatedPokemonsUseCase.call(mockPokemon1, any),
+        () => mockGetRelatedPokemonsUseCase.call(mockPokemon1, any()),
       ).thenReturn(relatedPokemons);
 
       final result = viewModel.getRelatedPokemon(mockPokemon1);
 
       expect(result, relatedPokemons);
       verify(
-        mockGetRelatedPokemonsUseCase.call(mockPokemon1, mockPokemonList),
+        () => mockGetRelatedPokemonsUseCase.call(mockPokemon1, mockPokemonList),
       ).called(1);
     });
 
@@ -669,7 +690,7 @@ void main() {
       'deve retornar lista vazia quando não houver pokemons relacionados',
       () {
         when(
-          mockGetRelatedPokemonsUseCase.call(mockPokemon1, mockPokemonList),
+          () => mockGetRelatedPokemonsUseCase.call(mockPokemon1, mockPokemonList),
         ).thenReturn([]);
 
         final result = viewModel.getRelatedPokemon(mockPokemon1);
@@ -686,13 +707,13 @@ void main() {
 
     test('deve retornar lista de tipos únicos e ordenados', () async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
 
       await viewModel.loadPokemon();
       final types = viewModel.availableTypes;
@@ -711,13 +732,13 @@ void main() {
   group('PokemonsViewModelImpl - Filtros combinados', () {
     setUp(() async {
       when(
-        mockGetAllPokemonsUseCase.call(),
+        () => mockGetAllPokemonsUseCase.call(),
       ).thenAnswer((_) async => SuccessResult(value: mockPokemonList));
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
-      when(mockSortPokemonsUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockSortPokemonsUseCase.call(any(), any())).thenReturn(mockPokemonList);
       await viewModel.loadPokemon();
     });
 
@@ -727,16 +748,16 @@ void main() {
       final sortedResult = [mockPokemon1];
 
       when(
-        mockFilterByTypeUseCase.call(any, 'Grass'),
+        () => mockFilterByTypeUseCase.call(any(), 'Grass'),
       ).thenReturn(filteredByType);
       when(
-        mockSearchPokemonsUseCase.call(filteredByType, 'Bulba'),
+        () => mockSearchPokemonsUseCase.call(filteredByType, 'Bulba'),
       ).thenReturn(searchResult);
       when(
-        mockSortPokemonsUseCase.call(searchResult, SortType.alphabetical),
+        () => mockSortPokemonsUseCase.call(searchResult, SortType.alphabetical),
       ).thenReturn(sortedResult);
       when(
-        mockSearchPokemonsUseCase.call(searchResult, any),
+        () => mockSearchPokemonsUseCase.call(searchResult, any()),
       ).thenReturn(sortedResult);
 
       viewModel.filterByType('Grass');
@@ -749,12 +770,12 @@ void main() {
     });
 
     test('deve manter ordenação após limpar filtros', () {
-      when(mockFilterByTypeUseCase.call(any, any)).thenReturn(mockPokemonList);
+      when(() => mockFilterByTypeUseCase.call(any(), any())).thenReturn(mockPokemonList);
       when(
-        mockSearchPokemonsUseCase.call(any, any),
+        () => mockSearchPokemonsUseCase.call(any(), any()),
       ).thenReturn(mockPokemonList);
       when(
-        mockSortPokemonsUseCase.call(any, SortType.alphabetical),
+        () => mockSortPokemonsUseCase.call(any(), SortType.alphabetical),
       ).thenReturn(mockPokemonList);
 
       viewModel.sortPokemon(SortType.alphabetical);
@@ -769,7 +790,7 @@ void main() {
       expect(viewModel.selectedTypeFilter, isNull);
 
       verify(
-        mockSortPokemonsUseCase.call(mockPokemonList, SortType.alphabetical),
+        () => mockSortPokemonsUseCase.call(mockPokemonList, SortType.alphabetical),
       ).called(greaterThan(0));
     });
   });
