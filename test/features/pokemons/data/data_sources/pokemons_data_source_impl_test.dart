@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:poke_app/src/common/patterns/result_pattern.dart';
@@ -16,18 +17,27 @@ import 'package:poke_app/src/features/pokemons/domain/use_cases/sort_pokemons_us
 import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons_view_model.dart';
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
+
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockPokemonsDataSource extends Mock implements PokemonsDataSource {}
+
 class MockPokemonsRepository extends Mock implements PokemonsRepository {}
+
 class MockFilterByTypeUseCase extends Mock implements FilterByTypeUseCase {}
+
 class MockGetAllPokemonsUseCase extends Mock implements GetAllPokemonsUseCase {}
-class MockGetRelatedPokemonsUseCase extends Mock implements GetRelatedPokemonsUseCase {}
+
+class MockGetRelatedPokemonsUseCase extends Mock
+    implements GetRelatedPokemonsUseCase {}
+
 class MockSearchPokemonsUseCase extends Mock implements SearchPokemonsUseCase {}
+
 class MockSortPokemonsUseCase extends Mock implements SortPokemonsUseCase {}
+
 class MockPokemonsViewModel extends Mock implements PokemonsViewModel {}
-
-
 
 void main() {
   late PokemonRemoteDataSourceImpl dataSource;
@@ -92,122 +102,121 @@ void main() {
       ],
     };
 
-    test(
-      'deve retornar SuccessResult com lista de pokemons quando a requisição for bem-sucedida com data como Map',
-      () async {
-        // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
-        when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 200, data: mockPokemonJson, error: null),
-        );
+    test('deve retornar SuccessResult com lista de pokemons quando a requisição for bem-sucedida com data como Map', () async {
+      // Arrange
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
+        (_) async => (statusCode: 200, data: mockPokemonJson, error: null),
+      );
 
-        // Act
-        final result = await dataSource.getAllPokemon();
+      // Act
+      final result = await dataSource.getAllPokemon();
 
-        // Assert
-        expect(result, isA<SuccessResult<List<PokemonModel>, PokemonException>>());
+      // Assert
+      expect(
+        result,
+        isA<SuccessResult<List<PokemonModel>, PokemonException>>(),
+      );
 
-        result.fold(
-          onSuccess: (pokemons) {
-            expect(pokemons, isA<List<PokemonModel>>());
-            expect(pokemons.length, 2);
-            expect(pokemons[0].name, 'Bulbasaur');
-            expect(pokemons[0].number, '001');
-            expect(pokemons[1].name, 'Ivysaur');
-            expect(pokemons[1].number, '002');
-          },
-          onError: (_) => fail('Should not return error'),
-        );
+      result.fold(
+        onSuccess: (pokemons) {
+          expect(pokemons, isA<List<PokemonModel>>());
+          expect(pokemons.length, 2);
+          expect(pokemons[0].name, 'Bulbasaur');
+          expect(pokemons[0].number, '001');
+          expect(pokemons[1].name, 'Ivysaur');
+          expect(pokemons[1].number, '002');
+        },
+        onError: (_) => fail('Should not return error'),
+      );
 
-        verify(() => mockConnectionService.checkConnection()).called(1);
-        verify(() => mockConnectionService.isConnected).called(1);
-        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
-      },
-    );
+      verify(() => mockConnectionService.checkConnection()).called(1);
+      verify(() => mockConnectionService.isConnected).called(1);
+      verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
+    });
 
-    test(
-      'deve retornar SuccessResult com lista de pokemons quando data for String JSON',
-      () async {
-        // Arrange
-        final jsonString = jsonEncode(mockPokemonJson);
+    test('deve retornar SuccessResult com lista de pokemons quando data for String JSON', () async {
+      // Arrange
+      final jsonString = jsonEncode(mockPokemonJson);
 
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
-        when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 200, data: jsonString, error: null),
-        );
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
+        (_) async => (statusCode: 200, data: jsonString, error: null),
+      );
 
-        // Act
-        final result = await dataSource.getAllPokemon();
+      // Act
+      final result = await dataSource.getAllPokemon();
 
-        // Assert
-        expect(result, isA<SuccessResult<List<PokemonModel>, PokemonException>>());
+      // Assert
+      expect(
+        result,
+        isA<SuccessResult<List<PokemonModel>, PokemonException>>(),
+      );
 
-        result.fold(
-          onSuccess: (pokemons) {
-            expect(pokemons, isA<List<PokemonModel>>());
-            expect(pokemons.length, 2);
-            expect(pokemons[0].name, 'Bulbasaur');
-            expect(pokemons[1].name, 'Ivysaur');
-          },
-          onError: (_) => fail('Should not return error'),
-        );
+      result.fold(
+        onSuccess: (pokemons) {
+          expect(pokemons, isA<List<PokemonModel>>());
+          expect(pokemons.length, 2);
+          expect(pokemons[0].name, 'Bulbasaur');
+          expect(pokemons[1].name, 'Ivysaur');
+        },
+        onError: (_) => fail('Should not return error'),
+      );
 
-        verify(() => mockConnectionService.checkConnection()).called(1);
-        verify(() => mockConnectionService.isConnected).called(1);
-        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
-      },
-    );
+      verify(() => mockConnectionService.checkConnection()).called(1);
+      verify(() => mockConnectionService.isConnected).called(1);
+      verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
+    });
 
-    test(
-      'deve retornar SuccessResult com lista vazia quando pokemon for null no JSON',
-      () async {
-        // Arrange
-        final emptyPokemonJson = {'pokemon': null};
+    test('deve retornar SuccessResult com lista vazia quando pokemon for null no JSON', () async {
+      // Arrange
+      final emptyPokemonJson = {'pokemon': null};
 
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
-        when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 200, data: emptyPokemonJson, error: null),
-        );
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
+        (_) async => (statusCode: 200, data: emptyPokemonJson, error: null),
+      );
 
-        // Act
-        final result = await dataSource.getAllPokemon();
+      // Act
+      final result = await dataSource.getAllPokemon();
 
-        // Assert
-        expect(result, isA<SuccessResult<List<PokemonModel>, PokemonException>>());
+      // Assert
+      expect(
+        result,
+        isA<SuccessResult<List<PokemonModel>, PokemonException>>(),
+      );
 
-        result.fold(
-          onSuccess: (pokemons) {
-            expect(pokemons, isA<List<PokemonModel>>());
-            expect(pokemons.isEmpty, true);
-          },
-          onError: (_) => fail('Should not return error'),
-        );
-      },
-    );
+      result.fold(
+        onSuccess: (pokemons) {
+          expect(pokemons, isA<List<PokemonModel>>());
+          expect(pokemons.isEmpty, true);
+        },
+        onError: (_) => fail('Should not return error'),
+      );
+    });
 
     test(
       'deve retornar ErrorResult quando não houver conexão com a internet',
       () async {
         // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async => Future.value());
         when(() => mockConnectionService.isConnected).thenReturn(false);
 
         // Act
         final result = await dataSource.getAllPokemon();
 
         // Assert
-        expect(result, isA<ErrorResult<List<PokemonModel>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonModel>, PokemonException>>(),
+        );
 
         result.fold(
           onSuccess: (_) => fail('Should not return success'),
@@ -224,9 +233,8 @@ void main() {
 
     test('deve retornar ErrorResult quando statusCode não for 200', () async {
       // Arrange
-      when(
-        () => mockConnectionService.checkConnection(),
-      ).thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
       when(() => mockConnectionService.isConnected).thenReturn(true);
       when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
         (_) async => (statusCode: 404, data: null, error: 'Not Found'),
@@ -253,13 +261,11 @@ void main() {
 
     test('deve retornar ErrorResult quando data for null', () async {
       // Arrange
-      when(
-        () => mockConnectionService.checkConnection(),
-      ).thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
       when(() => mockConnectionService.isConnected).thenReturn(true);
-      when(
-        () => mockHttpService.getData(path: any(named: 'path')),
-      ).thenAnswer((_) async => (statusCode: 200, data: null, error: null));
+      when(() => mockHttpService.getData(path: any(named: 'path')))
+          .thenAnswer((_) async => (statusCode: 200, data: null, error: null));
 
       // Act
       final result = await dataSource.getAllPokemon();
@@ -284,20 +290,23 @@ void main() {
       'deve retornar ErrorResult quando statusCode for 500 (erro do servidor)',
       () async {
         // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async => Future.value());
         when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async =>
-              (statusCode: 500, data: null, error: 'Internal Server Error'),
-        );
+        when(() => mockHttpService.getData(path: any(named: 'path')))
+            .thenAnswer(
+              (_) async =>
+                  (statusCode: 500, data: null, error: 'Internal Server Error'),
+            );
 
         // Act
         final result = await dataSource.getAllPokemon();
 
         // Assert
-        expect(result, isA<ErrorResult<List<PokemonModel>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonModel>, PokemonException>>(),
+        );
 
         result.fold(
           onSuccess: (_) => fail('Should not return success'),
@@ -309,7 +318,8 @@ void main() {
 
         verify(() => mockConnectionService.checkConnection()).called(1);
         verify(() => mockConnectionService.isConnected).called(1);
-        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path')))
+            .called(1);
       },
     );
 
@@ -317,15 +327,17 @@ void main() {
       'deve retornar ErrorResult quando checkConnection lançar uma exceção',
       () async {
         // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenThrow(Exception('Connection check failed'));
+        when(() => mockConnectionService.checkConnection())
+            .thenThrow(Exception('Connection check failed'));
 
         // Act
         final result = await dataSource.getAllPokemon();
 
         // Assert
-        expect(result, isA<ErrorResult<List<PokemonModel>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonModel>, PokemonException>>(),
+        );
 
         result.fold(
           onSuccess: (_) => fail('Should not return success'),
@@ -347,19 +359,20 @@ void main() {
       'deve retornar ErrorResult quando httpService lançar uma exceção',
       () async {
         // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async => Future.value());
         when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(
-          () => mockHttpService.getData(path: any(named: 'path')),
-        ).thenThrow(Exception('Network error'));
+        when(() => mockHttpService.getData(path: any(named: 'path')))
+            .thenThrow(Exception('Network error'));
 
         // Act
         final result = await dataSource.getAllPokemon();
 
         // Assert
-        expect(result, isA<ErrorResult<List<PokemonModel>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonModel>, PokemonException>>(),
+        );
 
         result.fold(
           onSuccess: (_) => fail('Should not return success'),
@@ -374,15 +387,15 @@ void main() {
 
         verify(() => mockConnectionService.checkConnection()).called(1);
         verify(() => mockConnectionService.isConnected).called(1);
-        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path')))
+            .called(1);
       },
     );
 
     test('deve retornar ErrorResult quando JSON for inválido', () async {
       // Arrange
-      when(
-        () => mockConnectionService.checkConnection(),
-      ).thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
       when(() => mockConnectionService.isConnected).thenReturn(true);
       when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
         (_) async =>
@@ -410,51 +423,49 @@ void main() {
       verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
     });
 
-    test(
-      'deve retornar SuccessResult quando houver erro no parse de campos opcionais',
-      () async {
-        // Arrange
-        final minimalPokemonJson = {
-          'pokemon': [
-            {'id': 1, 'num': '001', 'name': 'Test Pokemon'},
-          ],
-        };
+    test('deve retornar SuccessResult quando houver erro no parse de campos opcionais', () async {
+      // Arrange
+      final minimalPokemonJson = {
+        'pokemon': [
+          {'id': 1, 'num': '001', 'name': 'Test Pokemon'},
+        ],
+      };
 
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
-        when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 200, data: minimalPokemonJson, error: null),
-        );
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.isConnected).thenReturn(true);
+      when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
+        (_) async => (statusCode: 200, data: minimalPokemonJson, error: null),
+      );
 
-        // Act
-        final result = await dataSource.getAllPokemon();
+      // Act
+      final result = await dataSource.getAllPokemon();
 
-        // Assert
-        expect(result, isA<ResultPattern<List<PokemonModel>, PokemonException>>());
+      // Assert
+      expect(
+        result,
+        isA<ResultPattern<List<PokemonModel>, PokemonException>>(),
+      );
 
-        result.fold(
-          onSuccess: (pokemons) {
-            expect(pokemons, isA<List<PokemonModel>>());
-            expect(pokemons.length, 1);
-            expect(pokemons[0].name, 'Test Pokemon');
-          },
-          onError: (error) {
-            expect(
-              error.toString(),
-              contains('Erro inesperado ao buscar pokemons'),
-            );
-          },
-        );
-      },
-    );
+      result.fold(
+        onSuccess: (pokemons) {
+          expect(pokemons, isA<List<PokemonModel>>());
+          expect(pokemons.length, 1);
+          expect(pokemons[0].name, 'Test Pokemon');
+        },
+        onError: (error) {
+          expect(
+            error.toString(),
+            contains('Erro inesperado ao buscar pokemons'),
+          );
+        },
+      );
+    });
 
     test('deve retornar ErrorResult quando statusCode for null', () async {
       // Arrange
-      when(
-        () => mockConnectionService.checkConnection(),
-      ).thenAnswer((_) async => Future.value());
+      when(() => mockConnectionService.checkConnection())
+          .thenAnswer((_) async => Future.value());
       when(() => mockConnectionService.isConnected).thenReturn(true);
       when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
         (_) async =>
@@ -479,19 +490,22 @@ void main() {
       'deve retornar ErrorResult quando a resposta for 401 (não autorizado)',
       () async {
         // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async => Future.value());
         when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 401, data: null, error: 'Unauthorized'),
-        );
+        when(() => mockHttpService.getData(path: any(named: 'path')))
+            .thenAnswer(
+              (_) async => (statusCode: 401, data: null, error: 'Unauthorized'),
+            );
 
         // Act
         final result = await dataSource.getAllPokemon();
 
         // Assert
-        expect(result, isA<ErrorResult<List<PokemonModel>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonModel>, PokemonException>>(),
+        );
 
         result.fold(
           onSuccess: (_) => fail('Should not return success'),
@@ -507,19 +521,22 @@ void main() {
       'deve retornar ErrorResult quando a resposta for 403 (proibido)',
       () async {
         // Arrange
-        when(
-          () => mockConnectionService.checkConnection(),
-        ).thenAnswer((_) async => Future.value());
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async => Future.value());
         when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 403, data: null, error: 'Forbidden'),
-        );
+        when(() => mockHttpService.getData(path: any(named: 'path')))
+            .thenAnswer(
+              (_) async => (statusCode: 403, data: null, error: 'Forbidden'),
+            );
 
         // Act
         final result = await dataSource.getAllPokemon();
 
         // Assert
-        expect(result, isA<ErrorResult<List<PokemonModel>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonModel>, PokemonException>>(),
+        );
 
         result.fold(
           onSuccess: (_) => fail('Should not return success'),

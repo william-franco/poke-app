@@ -10,18 +10,27 @@ import 'package:poke_app/src/common/services/http_service.dart';
 import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons_view_model.dart';
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
+
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockPokemonsDataSource extends Mock implements PokemonsDataSource {}
+
 class MockPokemonsRepository extends Mock implements PokemonsRepository {}
+
 class MockFilterByTypeUseCase extends Mock implements FilterByTypeUseCase {}
+
 class MockGetAllPokemonsUseCase extends Mock implements GetAllPokemonsUseCase {}
-class MockGetRelatedPokemonsUseCase extends Mock implements GetRelatedPokemonsUseCase {}
+
+class MockGetRelatedPokemonsUseCase extends Mock
+    implements GetRelatedPokemonsUseCase {}
+
 class MockSearchPokemonsUseCase extends Mock implements SearchPokemonsUseCase {}
+
 class MockSortPokemonsUseCase extends Mock implements SortPokemonsUseCase {}
+
 class MockPokemonsViewModel extends Mock implements PokemonsViewModel {}
-
-
 
 void main() {
   setUpAll(() {
@@ -44,12 +53,14 @@ void main() {
     });
 
     test('delegates to repository', () {
-      when(() => mockRepository.searchPokemon(any(), any())).thenReturn([tPokemonList.first]);
+      when(() => mockRepository.searchPokemon(any(), any()))
+          .thenReturn([tPokemonList.first]);
 
       final result = useCase.call(tPokemonList, 'bulba');
 
       expect(result.length, 1);
-      verify(() => mockRepository.searchPokemon(tPokemonList, 'bulba')).called(1);
+      verify(() => mockRepository.searchPokemon(tPokemonList, 'bulba'))
+          .called(1);
     });
   });
 
@@ -63,12 +74,14 @@ void main() {
     });
 
     test('delegates to repository', () {
-      when(() => mockRepository.sortPokemon(any(), any())).thenReturn(tPokemonList);
+      when(() => mockRepository.sortPokemon(any(), any()))
+          .thenReturn(tPokemonList);
 
       final result = useCase.call(tPokemonList, SortType.byNumber);
 
       expect(result, tPokemonList);
-      verify(() => mockRepository.sortPokemon(tPokemonList, SortType.byNumber)).called(1);
+      verify(() => mockRepository.sortPokemon(tPokemonList, SortType.byNumber))
+          .called(1);
     });
   });
 
@@ -82,12 +95,14 @@ void main() {
     });
 
     test('delegates to repository', () {
-      when(() => mockRepository.filterByType(any(), any())).thenReturn([tPokemonList.first]);
+      when(() => mockRepository.filterByType(any(), any()))
+          .thenReturn([tPokemonList.first]);
 
       final result = useCase.call(tPokemonList, 'grass');
 
       expect(result.length, 1);
-      verify(() => mockRepository.filterByType(tPokemonList, 'grass')).called(1);
+      verify(() => mockRepository.filterByType(tPokemonList, 'grass'))
+          .called(1);
     });
   });
 
@@ -97,17 +112,21 @@ void main() {
 
     setUp(() {
       mockRepository = MockPokemonsRepository();
-      useCase = GetRelatedPokemonsUseCaseImpl(pokemonsRepository: mockRepository);
+      useCase = GetRelatedPokemonsUseCaseImpl(
+        pokemonsRepository: mockRepository,
+      );
     });
 
     test('delegates to repository', () {
-      when(() => mockRepository.getRelatedPokemon(any(), any())).thenReturn([tPokemonList.first]);
+      when(() => mockRepository.getRelatedPokemon(any(), any()))
+          .thenReturn([tPokemonList.first]);
 
       final result = useCase.call(tPokemonList[1], tPokemonList);
 
       expect(result.length, 1);
-      verify(() => mockRepository.getRelatedPokemon(tPokemonList[1], tPokemonList))
-          .called(1);
+      verify(
+        () => mockRepository.getRelatedPokemon(tPokemonList[1], tPokemonList),
+      ).called(1);
     });
   });
 }

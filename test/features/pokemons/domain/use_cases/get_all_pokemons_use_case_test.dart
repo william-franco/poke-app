@@ -10,18 +10,27 @@ import 'package:poke_app/src/common/services/http_service.dart';
 import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons_view_model.dart';
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
+
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockPokemonsDataSource extends Mock implements PokemonsDataSource {}
+
 class MockPokemonsRepository extends Mock implements PokemonsRepository {}
+
 class MockFilterByTypeUseCase extends Mock implements FilterByTypeUseCase {}
+
 class MockGetAllPokemonsUseCase extends Mock implements GetAllPokemonsUseCase {}
-class MockGetRelatedPokemonsUseCase extends Mock implements GetRelatedPokemonsUseCase {}
+
+class MockGetRelatedPokemonsUseCase extends Mock
+    implements GetRelatedPokemonsUseCase {}
+
 class MockSearchPokemonsUseCase extends Mock implements SearchPokemonsUseCase {}
+
 class MockSortPokemonsUseCase extends Mock implements SortPokemonsUseCase {}
+
 class MockPokemonsViewModel extends Mock implements PokemonsViewModel {}
-
-
 
 void main() {
   group('GetAllPokemonsUseCaseImpl', () {
@@ -43,7 +52,8 @@ void main() {
       final expected = SuccessResult<List<PokemonModel>, PokemonException>(
         value: [PokemonModel(id: 1, name: 'Bulbasaur')],
       );
-      when(() => mockRepository.getAllPokemon()).thenAnswer((_) async => expected);
+      when(() => mockRepository.getAllPokemon())
+          .thenAnswer((_) async => expected);
 
       final result = await useCase.call();
 

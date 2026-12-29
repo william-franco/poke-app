@@ -11,18 +11,27 @@ import 'package:poke_app/src/common/services/http_service.dart';
 import 'package:poke_app/src/features/pokemons/presentation/view_models/pokemons_view_model.dart';
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
+
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockPokemonsDataSource extends Mock implements PokemonsDataSource {}
+
 class MockPokemonsRepository extends Mock implements PokemonsRepository {}
+
 class MockFilterByTypeUseCase extends Mock implements FilterByTypeUseCase {}
+
 class MockGetAllPokemonsUseCase extends Mock implements GetAllPokemonsUseCase {}
-class MockGetRelatedPokemonsUseCase extends Mock implements GetRelatedPokemonsUseCase {}
+
+class MockGetRelatedPokemonsUseCase extends Mock
+    implements GetRelatedPokemonsUseCase {}
+
 class MockSearchPokemonsUseCase extends Mock implements SearchPokemonsUseCase {}
+
 class MockSortPokemonsUseCase extends Mock implements SortPokemonsUseCase {}
+
 class MockPokemonsViewModel extends Mock implements PokemonsViewModel {}
-
-
 
 void main() {
   group('PokemonsRepositoryImpl', () {
@@ -51,11 +60,15 @@ void main() {
         final expected = SuccessResult<List<PokemonModel>, PokemonException>(
           value: tPokemonList,
         );
-        when(() => mockDataSource.getAllPokemon()).thenAnswer((_) async => expected);
+        when(() => mockDataSource.getAllPokemon())
+            .thenAnswer((_) async => expected);
 
         final result = await repository.getAllPokemon();
 
-        expect(result, isA<SuccessResult<List<PokemonEntity>, PokemonException>>());
+        expect(
+          result,
+          isA<SuccessResult<List<PokemonEntity>, PokemonException>>(),
+        );
         verify(() => mockDataSource.getAllPokemon()).called(1);
       });
 
@@ -63,11 +76,15 @@ void main() {
         final expected = ErrorResult<List<PokemonModel>, PokemonException>(
           error: PokemonException('Device not connected.'),
         );
-        when(() => mockDataSource.getAllPokemon()).thenAnswer((_) async => expected);
+        when(() => mockDataSource.getAllPokemon())
+            .thenAnswer((_) async => expected);
 
         final result = await repository.getAllPokemon();
 
-        expect(result, isA<ErrorResult<List<PokemonEntity>, PokemonException>>());
+        expect(
+          result,
+          isA<ErrorResult<List<PokemonEntity>, PokemonException>>(),
+        );
       });
     });
 
@@ -92,8 +109,11 @@ void main() {
 
         final result = repository.sortPokemon(shuffled, SortType.alphabetical);
 
-        expect(result.map((p) => p.name).toList(),
-            ['Bulbasaur', 'Ivysaur', 'Venusaur']);
+        expect(result.map((p) => p.name).toList(), [
+          'Bulbasaur',
+          'Ivysaur',
+          'Venusaur',
+        ]);
       });
 
       test('sorts by number', () {
@@ -114,7 +134,12 @@ void main() {
       test('filters by type name', () {
         final mixed = [
           ...tPokemonList,
-          PokemonModel(id: 4, number: '004', name: 'Charmander', type: [Type.fire]),
+          PokemonModel(
+            id: 4,
+            number: '004',
+            name: 'Charmander',
+            type: [Type.fire],
+          ),
         ];
 
         final result = repository.filterByType(mixed, 'fire');
@@ -137,8 +162,10 @@ void main() {
         final result = repository.getRelatedPokemon(ivysaur, tPokemonList);
 
         expect(result.length, 2);
-        expect(result.map((p) => p.name).toList(),
-            containsAll(['Bulbasaur', 'Venusaur']));
+        expect(
+          result.map((p) => p.name).toList(),
+          containsAll(['Bulbasaur', 'Venusaur']),
+        );
       });
     });
   });
